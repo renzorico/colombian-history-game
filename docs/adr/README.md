@@ -30,6 +30,6 @@ What gets easier, what gets harder, what to watch.
 
 | # | Title | Status |
 |---|---|---|
-| 0001 | Content as code: atomic claims in git | proposed |
-| 0002 | Stack: Astro, Cloudflare Pages, local-first progress, Supabase | proposed |
-| 0003 | Independent cross-vendor review, enforced by the validator | proposed |
+| 0001 | Content as code: atomic claims in git | accepted |
+| 0002 | Stack: Astro, Cloudflare Pages, local-first progress, Supabase | accepted |
+| 0003 | Independent cross-vendor review, enforced by the validator | accepted |

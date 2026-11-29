@@ -1,9 +1,9 @@
 # 0002 — Stack: Astro, Cloudflare Pages, local-first progress, Supabase
 
-- **Status:** proposed (licence and free-plan terms to verify in Phase 0, Pass C: `docs/licencias.md`)
+- **Status:** accepted (licence and free-plan terms still to verify in Phase 0, Pass C: `docs/licencias.md`)
 - **Date:** 2026-11-29
 - **Author:** Claude Code, Opus 5.5
-- **Reviewed by:** qwen3:14b and gpt-oss-20b, provisional, as part of the MASTERPLAN reviews
+- **Reviewed by:** qwen3:14b and gpt-oss-20b, provisional, as part of the MASTERPLAN reviews; approved by Renzo on 2026-11-29
 
 ## Context
 

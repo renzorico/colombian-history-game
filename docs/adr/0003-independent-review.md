@@ -1,9 +1,9 @@
 # 0003 — Independent cross-vendor review, enforced by the validator
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-29
 - **Author:** Claude Code, Opus 5.5
-- **Reviewed by:** pending
+- **Reviewed by:** pending; approved by Renzo on 2026-11-29
 
 ## Context
 

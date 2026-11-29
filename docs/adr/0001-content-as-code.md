@@ -1,9 +1,9 @@
 # 0001 — Content as code: atomic claims in git
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-29
 - **Author:** Claude Code, Opus 5.5
-- **Reviewed by:** pending
+- **Reviewed by:** pending; approved by Renzo on 2026-11-29
 
 ## Context
 
