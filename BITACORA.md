@@ -18,6 +18,24 @@ Decisions with lasting impact also get an ADR in `docs/adr/`.
 
 ---
 
+## 2026-11-29 — Phase 0, Pass A: ADRs, schemas, validator, first claim, CI
+
+- **Who:** Renzo (go-ahead) + Claude Code, Opus 5.5 (Orquestador)
+- **What:**
+  - Merged PR #1. Phase 0 split into 4 passes: A (schemas, validator, CI), B (source checker + verify step end to end), C (editorial docs + `docs/licencias.md`), D (design direction).
+  - ADRs 0001 (content as code), 0002 (stack), 0003 (independent review enforced by the validator), all `proposed`.
+  - `schemas/claim.schema.json`, `schemas/source.schema.json`; `ops/tooling/vendors.yml` (tool → vendor map).
+  - `ops/bin/validate.py`: schema, id/file/era consistency, source existence, T3-only rule, contested → 2 publishers, and the status gates of ADR 0003 (different-vendor verifier, provisional passes never count, editor must be human, report files must exist).
+  - `tests/test_validate.py`: 13 tests, one per rule, proving each rule rejects the case it exists for.
+  - CI: `.github/workflows/content.yml` runs tests and validator on every PR.
+  - First real claim: `c-10-ley-1874-historia-obligatoria` with source `s-ley-1874-2017` (Art. 1 quoted verbatim). Status `sourced`.
+- **Why:** MASTERPLAN §9: Phase 0 is done when a claim passes the full pipeline automatically. Rules in prose can be ignored by an agent; rules in CI cannot.
+- **How:** Python + `uv` (new dependencies: `pyyaml`, `jsonschema`; dev: `pytest`, all MIT). Law text fetched from `secretariasenado.gov.co` and read directly. Claude authored the claim, so Claude cannot verify it: next step is Codex.
+- **Result:** `validate.py`: 1 claim, 1 source, 0 errors. Tests: 13 passed.
+- **Fact check of the plan:** Ley 1874 de 2017 confirmed from the primary text: dated 27 Dec 2017, Diario Oficial 50.459, Art. 1 "restablecer la enseñanza obligatoria de la Historia de Colombia". The MASTERPLAN §5 reference is correct. Pending independent verification.
+- **Verification:** Not verified (author: Claude).
+- **Next:** Pass B: source checker (fetch, Wayback archive, quote match) and the verify step (Codex `gpt-6.2-sol` medium, fallback gpt-oss) moving this claim to `verified`.
+
 ## 2026-11-29 — gpt-oss-20b via llama.cpp; second independent plan review
 
 - **Who:** Claude Code, Opus 5.5 (Orquestador) + `gpt-oss-20b` (OpenAI open weights) on llama.cpp (independent reviewer, provisional)

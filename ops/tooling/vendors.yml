@@ -1,0 +1,10 @@
+# Maps the `tool` values used in claims to the vendor that trained the model.
+# Used by ops/bin/validate.py to enforce ADR 0003: the verifier's vendor must differ from the author's.
+# Add a tool here before using it; an unknown tool fails validation.
+claude-code: anthropic
+claude: anthropic
+codex: openai
+gpt-oss-20b: openai
+qwen3: alibaba
+qwen2.5: alibaba
+human: human
