@@ -1,0 +1,19 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and builds
+node_modules/
+dist/
+.astro/
+.wrangler/
+__pycache__/
+.venv/
+
+# Local research not meant to be public
+research/private/
+
+# OS
+.DS_Store
+Thumbs.db
