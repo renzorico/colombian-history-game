@@ -18,6 +18,17 @@ Decisions with lasting impact also get an ADR in `docs/adr/`.
 
 ---
 
+## 2026-11-29 — Phase 0, Pass B (checkpoint): source checker and blind verify step
+
+- **Who:** Claude Code, Opus 5.5 (Orquestador) + `gpt-oss-20b` (verificador, provisional)
+- **What:** `ops/lib/` (shared `llm.py` backends with reviewer tiers and quota detection, `sources.py`, `content.py`); `ops/bin/check-sources.py` (fetch, verbatim quote match, Wayback archive); `ops/bin/verify-claims.py` (vendor check, deterministic gate, blind rubric `ops/prompts/verify-claim.md`, report, review_log, status); `local-review.py` now uses the shared backends (`--reviewer gpt-oss|qwen3`). New dependency: `ruamel.yaml` (MIT) to edit YAML without losing comments.
+- **Why:** Phase 0 exit criterion: a claim passes the pipeline automatically.
+- **How:** `check-sources.py --archive`: quote found; reused an existing Wayback snapshot (2026-10-19). `verify-claims.py --reviewer auto`: Codex quota out, fell back to gpt-oss: `pass`, provisional, 1,185 tokens in, 424 out. Claim stays `sourced` (correct per ADR 0003).
+- **Result:** Pipeline works end to end up to the provisional verdict. Missing: a non-provisional Codex pass, and tests for the new scripts.
+- **Incident:** Running gpt-oss-20b (12 GB) made the laptop unusable for anything else, and two Claude sessions ended mid-run. **Rule from now on:** local LLM jobs run only when Renzo is not using the laptop (or at night), with the smallest context that fits; prefer Codex bulk tier for short checks.
+- **Verification:** Not verified (tooling).
+- **Next:** Paused by Renzo's decision to build a playable prototype first, so he can test and give feedback. Resume Pass B (tests, Codex run), then C and D.
+
 ## 2026-11-29 — Phase 0, Pass A: ADRs, schemas, validator, first claim, CI
 
 - **Who:** Renzo (go-ahead) + Claude Code, Opus 5.5 (Orquestador)

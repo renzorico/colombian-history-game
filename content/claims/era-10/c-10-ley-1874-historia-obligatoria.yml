@@ -32,4 +32,12 @@ author:
   tool: claude-code
   model: claude-opus-5-5
   date: 2026-11-29
-review_log: []
+review_log:
+  - date: '2026-11-29'
+    role: verificador
+    tool: gpt-oss-20b
+    model: gpt-oss-20b
+    outcome: pass
+    provisional: true
+    report: ops/reports/verify/2026-11-29-c-10-ley-1874-historia-obligatoria-gpt-oss-20b.md
+    notes: The cited article 1 of Ley 1874 (27 Dec 2017) explicitly states the law’s purpose to restore compulsory teaching of Colombian history in basic and secondary education, integrated into the social sciences curriculum. No additional claims or misrepresentations are present.

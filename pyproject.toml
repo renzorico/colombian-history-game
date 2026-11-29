@@ -6,6 +6,7 @@ requires-python = ">=3.10"
 dependencies = [
     "pyyaml>=6.0",
     "jsonschema>=4.23",
+    "ruamel-yaml>=0.18",
 ]
 
 [tool.uv]

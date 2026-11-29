@@ -49,7 +49,7 @@ Both run in CI on every PR (`.github/workflows/content.yml`).
 ## Run a local independent review
 
 ```bash
-python3 ops/bin/local-review.py --prompt ops/prompts/plan-review.md --files MASTERPLAN.md AGENTS.md --out ops/reports/review.md --backend llama-server
+python3 ops/bin/local-review.py --prompt ops/prompts/plan-review.md --files MASTERPLAN.md AGENTS.md --out ops/reports/review.md --reviewer gpt-oss
 ```
 
 ## Environment variables
