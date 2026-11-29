@@ -8,7 +8,7 @@ Expedición: browser game on Colombian history, pre-Columbian to today. Content 
 
 Planned stack: Astro + TypeScript strict, React islands, MapLibre, Cloudflare Pages, Supabase (later). Scripts: Python 3 stdlib in `ops/bin/`.
 
-Run a local review: `python3 ops/bin/local-review.py --prompt <prompt.md> --files <files> --out ops/reports/<name>.md --model gpt-oss:20b`
+Run a local review: `python3 ops/bin/local-review.py --prompt <prompt.md> --files <files> --out ops/reports/<name>.md --backend llama-server`
 
 ## Always
 

@@ -18,6 +18,33 @@ Decisions with lasting impact also get an ADR in `docs/adr/`.
 
 ---
 
+## 2026-11-29 — gpt-oss-20b via llama.cpp; second independent plan review
+
+- **Who:** Claude Code, Opus 5.5 (Orquestador) + `gpt-oss-20b` (OpenAI open weights) on llama.cpp (independent reviewer, provisional)
+- **What:** Installed llama.cpp 1.1.0 (`brew install llama.cpp`, MIT). Added `ops/bin/start-gpt-oss.sh` (serves gpt-oss on `127.0.0.1:8081`) and a `--backend llama-server` option to `ops/bin/local-review.py`, which also now fails loudly on empty or truncated answers. Ran the plan review.
+- **Why:** Ollama cannot run the Hugging Face gpt-oss GGUF (see entry below). llama.cpp is what the file was built for.
+- **How:** First run at `--effort high` looped: 23k tokens of reasoning, no answer, killed. Rerun at `--effort medium` with a 12k output cap: 7,996 tokens in, 9,780 out, 322 s, ~25 tokens/s. Report: `ops/reports/2026-11-29-plan-review-gpt-oss-20b.md`.
+- **Result:** 18 findings. Triage (by Claude, the author; Renzo to confirm):
+  - Accepted: automated verb comparison for the symmetry test; export/import of local progress; WCAG 2.2 AA check in the Phase 2 done criteria; MVP gate (Phases 0–3 are the MVP; re-estimate after); "Virreinato" named in Era 4.
+  - Already covered: Caribbean/Pacific/Insular coverage and Afro-Colombian threads (coverage rule added after the qwen3 review); verify Supabase and Cloudflare terms (Phase 0, `docs/licencias.md`).
+  - Rejected as factually wrong about the plan: "Era 2 excludes Tairona and Zenú" (both are listed); "six personas but policy says five" (the plan never says five).
+  - Rejected on substance: reclassify IGAC to T2/T3 (it is the official cartographic authority, a primary data source); reclassify JEP to T3 (its rulings are primary documents; the plan already requires naming its mandate and never using it alone); extend Conquista to 1492 (no European expedition reached this territory before 1499; to verify in Phase 1); mandatory external historians (Renzo's decision; mitigated in §4.5 and the risk table).
+  - Open: law and curriculum facts still unverified by anything with web access. Codex next.
+- **Verification:** Provisional (local, no web). Better than qwen3 (more findings, sharper on process) but 2 of 18 findings misread the plan, so local reviews need triage, not blind acceptance.
+- **Lesson:** gpt-oss-20b at high effort can loop; use medium and always cap output.
+- **Next:** Codex (`gpt-6.2-sol`, medium) after 23:10 for the factual checks; then commit and open the PR.
+
+## 2026-11-29 — Repo bootstrap; gpt-oss:20b download blocked
+
+- **Who:** Renzo + Claude Code, Opus 5.5
+- **What:** Ran `new-project`: git, `.gitignore`, `.env.example`, `README.md`, `CLAUDE.md` → `@AGENTS.md`; public repo https://github.com/renzorico/colombian-history-game (public by Renzo's decision; all rights reserved).
+- **Why:** Version control before any content or code; git is the agents' message bus.
+- **How:** `gh repo create --public --source=. --push`.
+- **Result:** Repo live. `ollama pull gpt-oss:20b` failed: `dial tcp 172.64.66.1:443: i/o timeout` to Ollama's blob storage (`*.r2.cloudflarestorage.com`). Plain TCP to that IP also fails from this machine, so the network blocks it; this is not an Ollama bug. Hugging Face is reachable (HTTP 200).
+- **Verification:** Not applicable.
+- **Next:** Either pull the same weights from Hugging Face (`ollama pull hf.co/ggml-org/gpt-oss-20b-GGUF`) or check the network/VPN; until then `qwen3:14b` is the local reviewer.
+- **Update (same day):** Pulled `hf.co/ggml-org/gpt-oss-20b-GGUF` (12 GB) OK, but it returns empty answers in Ollama 0.33. Cause: that GGUF's Ollama template sets `<|channel|>` and `<|message|>` as stop tokens, and gpt-oss opens every reply with them. Removing those stop tokens still gave empty output, and `RENDERER gpt-oss` is not supported by the HF import. Stopped after 3 attempts. The wrong assumption was that this GGUF behaves like Ollama's library model; it is built for llama.cpp. Broken alias removed; the blob is kept for a llama.cpp option.
+
 ## 2026-11-29 — Masterplan v0.2: audience, free-tools rule, usage rules, first local review
 
 - **Who:** Renzo (decisions) + Claude Code, Opus 5.5 (Orquestador) + Ollama `qwen3:14b` (independent reviewer, provisional)
