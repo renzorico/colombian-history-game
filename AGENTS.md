@@ -16,6 +16,7 @@ Run a local review: `python3 ops/bin/local-review.py --prompt <prompt.md> --file
 2. Write one bitácora entry in `BITACORA.md` per session or run, using its format.
 3. Work on a branch; open a PR. Never push to `main`.
 4. Record every significant decision as an ADR in `docs/adr/`.
+5. Run `uv run ops/bin/validate.py` and `uv run pytest -q tests` before opening a PR.
 
 ## Content rules
 

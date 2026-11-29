@@ -1,0 +1,20 @@
+name: content
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Validator tests
+        run: uv run pytest -q tests
+      - name: Validate content (schemas + ADR 0003 review gates)
+        run: uv run ops/bin/validate.py
