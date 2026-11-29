@@ -93,7 +93,7 @@ The periodization is itself a historiographic choice. It gets its own ADR and an
 | 1 | Primeras aldeas y cerámica | ~ 7000 BP to ~ 1000 BCE |
 | 2 | Sociedades complejas prehispánicas (Muisca, Tairona, Zenú, San Agustín, Tierradentro, Calima, Quimbaya, Nariño, Tumaco–La Tolita, Amazonía, Orinoquía) | ~ 1000 BCE to 1500 CE |
 | 3 | Conquista | 1499 to ~ 1550 |
-| 4 | Nuevo Reino de Granada (colonia, esclavización, resistencias, palenques) | ~ 1550 to 1810 |
+| 4 | Nuevo Reino de Granada y Virreinato (colonia, esclavización, resistencias, palenques) | ~ 1550 to 1810 |
 | 5 | Independencias y Gran Colombia | 1810 to 1831 |
 | 6 | Siglo XIX republicano (federalismo, guerras civiles, 1886, Mil Días, Panamá) | 1831 to 1903 |
 | 7 | Hegemonías, modernización y República Liberal | 1903 to 1946 |
@@ -158,7 +158,7 @@ Rules:
 Neutrality here means **fair method**, not "both sides are always equal".
 
 1. **Separate the layers.** Every text is tagged fact / interpretation / debate, and the UI shows it.
-2. **Symmetry test.** Equivalent acts by different actors (state forces, guerrillas, paramilitaries, colonial and republican authorities, etc.) are described with the same verbs, the same level of detail and the same sourcing standard.
+2. **Symmetry test.** Equivalent acts by different actors (state forces, guerrillas, paramilitaries, colonial and republican authorities, etc.) are described with the same verbs, the same level of detail and the same sourcing standard. A script compares the verbs used per actor across claims (Ollama pre-screen) and flags differences for review.
 3. **Language guide.** A glossary of loaded terms with the neutral choice and why (e.g. how to name the conquest, the armed groups, the victims). Lives in `docs/editorial/glosario.md`.
 4. **Perspective sets.** Contested events get a "Voces" set: each actor's view, in their own documented words, labelled as their view.
 5. **Bias panel.** An independent reviewer reads each contested text as a set of readers would. Base set: a progressive teacher, a conservative parent, an indigenous leader, a member of a military family, an Afro-Colombian community leader, a campesino from a conflict zone. Each era can add personas relevant to it (e.g. a Raizal islander, a victim of a specific armed group, a business owner). Anything any of them could fairly call one-sided is flagged.
@@ -221,7 +221,7 @@ Output: `docs/curriculo/matriz.md`, a table linking DBA/standards to eras and re
 
 ### 6.3 Local models (Ollama) — free, unlimited, offline
 
-Hardware: M4 Pro, 24 GB. `qwen3:14b` and `nomic-embed-text` run fine. Candidate addition: `gpt-oss:20b` (OpenAI open weights, Apache 2.0, ~13 GB), a stronger local reviewer.
+Hardware: M4 Pro, 24 GB. `qwen3:14b` and `nomic-embed-text` run fine. `gpt-oss-20b` (OpenAI open weights, Apache 2.0, 12 GB) runs on llama.cpp (`ops/bin/start-gpt-oss.sh`), not Ollama, and is the stronger local reviewer. Use medium effort and cap output.
 
 Local models are not from Anthropic, so they are valid **independent reviewers of Claude's work** when ChatGPT quota is out. They are weaker and have no web search, so their verdicts are marked `provisional` and re-checked by Codex in the next quota window.
 
@@ -257,7 +257,7 @@ Incidents: 5 parallel Codex reviews hit the ChatGPT limit on 2026-10-27; one `gp
 | Heavy | `gpt-6.2-astra`, medium | Milestone audits only, with Renzo's OK, 1 run at a time, never in parallel |
 
 4. **Default model tiers (Claude):** Sonnet for research and building; Opus only for orchestration, architecture and security review; Haiku for lookups.
-5. **Fallback chain for independent review:** Codex → local non-Anthropic model (`gpt-oss:20b` or `qwen3:14b`, verdict `provisional`) → queue for the next window. Never fall back to Claude for reviewing Claude's work.
+5. **Fallback chain for independent review:** Codex → local non-Anthropic model (`gpt-oss-20b` or `qwen3:14b`, verdict `provisional`) → queue for the next window. Never fall back to Claude for reviewing Claude's work.
 6. **Log tokens.** Every agent run records model, effort and tokens used in its bitácora entry. Weekly review of where usage went.
 7. **Max 1 Codex run in parallel** unless it is the Bulk tier.
 
@@ -324,7 +324,7 @@ Consequences for the v0.1 proposal:
 | Fonts | OFL fonts, self-hosted | OFL | Commercial use allowed |
 | CI | GitHub Actions | Free (unlimited on public repos, monthly minute quota on private) | Schema, links, build, tests |
 | Tests | Vitest, Playwright, axe | MIT / Apache / MPL | Accessibility is a requirement for schools |
-| Local AI | Ollama + `qwen3:14b`, `gpt-oss:20b`, `nomic-embed-text` | MIT / Apache 2.0 | Free, unlimited, private |
+| Local AI | Ollama (`qwen3:14b`, `nomic-embed-text`), llama.cpp (`gpt-oss-20b`) | MIT / Apache 2.0 | Free, unlimited, private |
 
 ### 7.2 Repo visibility and licensing
 
@@ -339,6 +339,7 @@ Most users are minors. Colombian data-protection law (Ley 1581 de 2012) restrict
 - **Teachers** sign up with email. They create classes.
 - **Students** join with a class code and a **pseudonym**. No email, no real name, no birth date. Their local progress links to the class.
 - Data stored: progress, retos solved, album. Nothing else. No ads, no trackers.
+- Local progress can be exported and imported as a file, so a lost or wiped device does not lose it.
 - RLS on every table; a student sees only their own data; a teacher sees only their classes.
 - Legal review of the privacy policy before the classroom pilot (manual step).
 
@@ -361,12 +362,14 @@ Time estimates assume ~10 hours/week of your time with agents doing the bulk. Ad
 |---|---|---|---|
 | **0. Cimientos** | Repo, AGENTS.md, editorial policies, schemas, ops scripts, CI, ADRs 0001–0004, design direction | A dummy claim passes the full pipeline end to end, automatically | 2 weeks |
 | **1. Investigación base** | Periodization validated, source registry, curriculum matrix, glossary; **pilot era researched** (Era 2, Muisca focus: rich sources, lower political heat) | ~60 claims `verified`; periodization ADR reviewed by Codex + Renzo | 3 weeks |
-| **2. Vertical slice** | Map + timeline + Era 2 playable, 3 reto types, album, "¿Cómo lo sabemos?" panel, local progress | Someone can play 20 minutes with no account; UX audit passes | 3 weeks |
+| **2. Vertical slice** | Map + timeline + Era 2 playable, 3 reto types, album, "¿Cómo lo sabemos?" panel, local progress | Someone can play 20 minutes with no account; UX audit and WCAG 2.2 AA check (axe + manual keyboard pass) pass | 3 weeks |
 | **3. Cuentas** | Supabase auth, classes, pseudonymous students, progress sync, teacher view | Security audit (Opus) passes; RLS tested | 1–2 weeks |
 | **4. Stress test** | Research one hot era early (Era 8: Bogotazo and La Violencia) to stress the neutrality system | Bias panel passes in two vendors; Renzo sign-off | 3 weeks |
 | **5. Producción** | Remaining eras, one at a time, same loop | Each era: verified, neutral, reviewed, playable | ~3–4 weeks per era |
 | **6. Piloto abierto** | Share with reachable teachers and a small public group; low-end devices, offline | Feedback logged, fixes shipped | 1–2 months |
 | **7. Lanzamiento** | Public release, corrections workflow, teacher guide | Live, with public changelog | — |
+
+**MVP gate:** Phases 0–3 are the MVP (one playable era with accounts). Phases 4+ start only after the MVP is live and the real pace is known; the roadmap is re-estimated then.
 
 Each phase ends with an **independent milestone audit** (cross-vendor) and a bitácora entry.
 
@@ -400,7 +403,7 @@ Decided (2026-11-29):
 - **Repo:** public for now, private later; all rights reserved (§7.2).
 
 - **Name:** Expedición (alternatives considered: Aquí Pasó, Huellas, Corográfica).
-- **Local reviewer:** `gpt-oss:20b` added to Ollama.
+- **Local reviewer:** `gpt-oss-20b` added, served by llama.cpp.
 
 Open:
 

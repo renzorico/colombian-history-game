@@ -17,17 +17,23 @@ Status: planning (Phase 0). See [MASTERPLAN.md](MASTERPLAN.md) for the plan and 
 
 ## Setup
 
-Requirements: Python 3.10+, [Ollama](https://ollama.com) with `qwen3:14b` and `gpt-oss:20b`, Codex CLI, Claude Code.
+Requirements: Python 3.10+, [Ollama](https://ollama.com) with `qwen3:14b`, and llama.cpp (`brew install llama.cpp`) for gpt-oss-20b, Codex CLI, Claude Code.
 
 ```bash
 ollama pull qwen3:14b
-ollama pull gpt-oss:20b
+ollama pull hf.co/ggml-org/gpt-oss-20b-GGUF
+```
+
+The second pull only downloads the gpt-oss file; it is served by llama.cpp, not Ollama:
+
+```bash
+ops/bin/start-gpt-oss.sh
 ```
 
 ## Run a local independent review
 
 ```bash
-python3 ops/bin/local-review.py --prompt ops/prompts/plan-review.md --files MASTERPLAN.md AGENTS.md --out ops/reports/review.md --model gpt-oss:20b
+python3 ops/bin/local-review.py --prompt ops/prompts/plan-review.md --files MASTERPLAN.md AGENTS.md --out ops/reports/review.md --backend llama-server
 ```
 
 ## Environment variables
