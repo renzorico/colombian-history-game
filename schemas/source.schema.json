@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://expedicion.local/schemas/source.schema.json",
+  "title": "Source",
+  "description": "A bibliographic record. Tiers follow MASTERPLAN §4.2. T4 (Wikipedia, blogs, AI output) is not a valid tier: such sources are never cited.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "tier", "kind", "title", "year", "publisher", "language", "added"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^s-[a-z0-9]+(-[a-z0-9]+)*$", "description": "Equals the file name." },
+    "tier": { "enum": ["T1-primary", "T1-academic", "T2-institutional", "T3-press"] },
+    "kind": { "enum": ["law", "archive_document", "chronicle", "book", "book_chapter", "journal_article", "dataset", "museum_record", "report", "web_page", "press_article"] },
+    "title": { "type": "string", "minLength": 3 },
+    "authors": { "type": "array", "items": { "type": "string" } },
+    "year": { "type": "integer" },
+    "publisher": { "type": "string", "minLength": 2, "description": "Institution, press or archive. Used to check independence of contested sources." },
+    "institutional_position": { "type": "string", "description": "Mandate or stance of the institution, for T2 sources (e.g. 'truth commission created by the 2016 peace agreement')." },
+    "url": { "type": "string", "format": "uri" },
+    "archive_url": { "type": "string", "format": "uri", "description": "Wayback Machine copy. Filled by the source checker." },
+    "identifiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "isbn": { "type": "string" },
+        "doi": { "type": "string" },
+        "handle": { "type": "string" }
+      }
+    },
+    "language": { "type": "string", "pattern": "^[a-z]{2,3}$" },
+    "reuse": { "type": "string", "description": "Licence or reuse terms for quoting or images." },
+    "added": { "type": "string", "format": "date" },
+    "accessed": { "type": "string", "format": "date" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "tier": { "const": "T2-institutional" } } },
+      "then": { "required": ["institutional_position"] }
+    }
+  ]
+}

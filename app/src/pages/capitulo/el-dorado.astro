@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import Capitulo from "../../components/capitulo/Capitulo";
+import { EL_DORADO } from "../../data/capitulos/el-dorado";
+---
+
+<Base title={`${EL_DORADO.titulo} · Expedición`}>
+  <Capitulo client:only="react" capitulo={EL_DORADO} />
+</Base>

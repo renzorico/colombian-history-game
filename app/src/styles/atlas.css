@@ -1,0 +1,166 @@
+/*
+ * Atlas: cinematic relief + living data atlas, for adults (GAME_DESIGN §00).
+ * Night chrome so the lit terrain is the brightest thing on screen. Amber marks discoveries.
+ */
+@import "@fontsource/alegreya/400.css";
+@import "@fontsource/alegreya/500.css";
+@import "@fontsource/alegreya/400-italic.css";
+@import "@fontsource/alegreya-sans/400.css";
+@import "@fontsource/alegreya-sans/500.css";
+@import "@fontsource/alegreya-sans/700.css";
+
+:root {
+  --noche: #0e1418;
+  --panel: #131c22;
+  --panel-2: #1a252c;
+  --texto: #efe6d2;
+  --texto-2: #b9b2a2;
+  --linea: rgba(239, 230, 210, 0.16);
+  --ambar: #e8b04b;
+  --ambar-oscuro: #3a2b10;
+  --rojo: #e27a5f;
+  --serif: "Alegreya", Georgia, serif;
+  --sans: "Alegreya Sans", system-ui, sans-serif;
+  --sombra: 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 40px -16px rgba(0, 0, 0, 0.7);
+  --salida: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--noche); color: var(--texto); font-family: var(--sans); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--ambar); color: var(--noche); }
+:focus-visible { outline: 2px solid var(--ambar); outline-offset: 3px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.12; margin: 0; text-wrap: balance; }
+
+.atlas { position: fixed; inset: 0; overflow: hidden; }
+.atlas__mapa { position: absolute; inset: 0; }
+.atlas .maplibregl-map { position: absolute; inset: 0; }
+.bruma { position: absolute; inset: 0; pointer-events: none; }
+
+/* Buttons */
+.accion { min-height: 46px; padding: 10px 18px; border: 1px solid var(--linea); border-radius: 999px; background: var(--panel-2); font-weight: 500; transition: background 0.2s, border-color 0.2s; }
+.accion:hover:not(:disabled) { border-color: var(--texto-2); }
+.accion:disabled { opacity: 0.5; cursor: not-allowed; }
+.accion--principal { background: var(--ambar); border-color: var(--ambar); color: var(--noche); font-weight: 700; }
+.accion--principal:hover:not(:disabled) { background: #f2c46b; }
+
+/* Opening over the globe */
+.portada-atlas {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: grid; gap: 12px; justify-items: start;
+  max-width: 640px; padding: 28px max(20px, env(safe-area-inset-left)) max(28px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(14, 20, 24, 0.96) 70%, rgba(14, 20, 24, 0));
+  animation: subir 1.2s var(--salida) both;
+}
+.portada-atlas__marca { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ambar); }
+.portada-atlas h1 { font-size: clamp(2rem, 6.5vw, 3.2rem); }
+.portada-atlas__linea { margin: 0; max-width: 52ch; color: var(--texto-2); font-size: 1.05rem; animation: subir 1.2s var(--salida) both; }
+.portada-atlas__linea:nth-of-type(3) { animation-delay: 0.15s; }
+.portada-atlas__linea:nth-of-type(4) { animation-delay: 0.3s; }
+.portada-atlas__nota { margin: 0; font-size: 0.85rem; color: var(--texto-2); }
+
+/* Signals on the map */
+.senal { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.senal[hidden] { display: none; }
+.senal__pulso { width: 16px; height: 16px; border-radius: 50%; background: var(--ambar); box-shadow: 0 0 0 0 rgba(232, 176, 75, 0.7); animation: pulso 1.8s ease-out infinite; }
+.senal--vista .senal__pulso { width: 12px; height: 12px; background: var(--texto); animation: none; box-shadow: 0 0 0 3px rgba(14, 20, 24, 0.7); }
+.senal__nombre { position: absolute; left: 34px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-family: var(--serif); font-size: 1rem; color: var(--texto); text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+
+/* The case (investigation) */
+.caso {
+  position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; z-index: 5;
+  display: grid; gap: 10px; width: min(360px, calc(100% - 28px));
+  padding: 16px 18px; border: 1px solid var(--linea); border-radius: 16px; background: rgba(19, 28, 34, 0.94); box-shadow: var(--sombra);
+  animation: subir 0.8s var(--salida) both;
+}
+.caso__temporada { margin: 0; font-size: 0.82rem; letter-spacing: 0.04em; color: var(--ambar); }
+.caso__pregunta { font-size: 1.3rem; }
+.caso__evidencias { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.evidencia-chip { padding: 4px 10px; border: 1px dashed var(--linea); border-radius: 999px; font-size: 0.85rem; color: var(--texto-2); }
+.evidencia-chip--tiene { border-style: solid; border-color: var(--ambar); background: var(--ambar-oscuro); color: var(--texto); animation: aparecer 0.6s var(--salida) both; }
+.caso__resuelto { margin: 0; font-family: var(--serif); font-size: 1.02rem; }
+
+/* Lenses */
+.lentes { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 60px; z-index: 5; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.lente { min-height: 38px; padding: 6px 14px; border: 1px solid var(--linea); border-radius: 999px; background: rgba(19, 28, 34, 0.92); font-size: 0.9rem; }
+.lente[aria-pressed="true"] { border-color: var(--ambar); color: var(--ambar); }
+.maplibregl-ctrl-group { background: rgba(19, 28, 34, 0.92) !important; border: 1px solid var(--linea); box-shadow: none !important; }
+.maplibregl-ctrl-group button + button { border-top: 1px solid var(--linea) !important; }
+.maplibregl-ctrl-icon { filter: invert(0.9); }
+
+/* Timeline of seasons */
+.tiempo {
+  position: absolute; left: 14px; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 5;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
+  padding: 6px; border: 1px solid var(--linea); border-radius: 14px; background: rgba(19, 28, 34, 0.94);
+}
+.tiempo__t { display: grid; gap: 1px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; text-align: left; min-height: 44px; }
+.tiempo__t:disabled { cursor: not-allowed; opacity: 0.45; }
+.tiempo__t--activa { background: var(--panel-2); box-shadow: inset 0 -2px 0 var(--ambar); }
+.tiempo__t--nueva { animation: pulso-borde 1.6s ease-in-out infinite; }
+.tiempo__nombre { font-family: var(--serif); font-size: 0.95rem; line-height: 1.15; }
+.tiempo__rango { font-size: 0.75rem; color: var(--texto-2); }
+
+.indicio { position: absolute; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 76px); z-index: 4; translate: -50% 0; margin: 0; max-width: calc(100% - 28px); padding: 8px 16px; border-radius: 999px; background: rgba(19, 28, 34, 0.92); border: 1px solid var(--linea); font-size: 0.95rem; text-align: center; animation: subir 0.8s var(--salida) both; }
+.credito { position: absolute; right: 14px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px); z-index: 3; margin: 0; font-size: 0.7rem; color: var(--texto-2); pointer-events: none; }
+
+/* Dossier */
+.expediente {
+  position: absolute; z-index: 8; right: 14px; top: 14px; bottom: 14px; width: min(420px, calc(100% - 28px));
+  display: grid; align-content: start; gap: 14px; overflow-y: auto;
+  padding: 22px; border: 1px solid var(--linea); border-radius: 18px; background: var(--panel); box-shadow: var(--sombra);
+  animation: deslizar 0.7s var(--salida) both;
+}
+.expediente:focus { outline: none; }
+.expediente__lugar { margin: 0; font-size: 0.85rem; color: var(--ambar); }
+.expediente h2 { font-size: 2rem; }
+.expediente h3 { font-family: var(--sans); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-2); margin-bottom: 4px; }
+.expediente p { margin: 0; }
+.expediente__debate { padding: 12px 14px; border-radius: 12px; background: var(--panel-2); }
+.expediente__evidencia { display: grid; gap: 2px; padding: 14px; border: 1px solid var(--ambar); border-radius: 12px; background: var(--ambar-oscuro); animation: aparecer 0.7s 0.5s var(--salida) both; }
+.expediente__evidencia span { font-size: 0.8rem; color: var(--ambar); }
+.expediente__evidencia strong { font-family: var(--serif); font-weight: 500; font-size: 1.2rem; }
+.expediente__fuentes summary { cursor: pointer; color: var(--texto-2); }
+.expediente__fuentes p { margin-top: 6px; font-size: 0.92rem; color: var(--texto-2); }
+
+/* Conclusion */
+.velo { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 14px; background: rgba(8, 12, 17, 0.7); animation: aparecer 0.4s var(--salida) both; }
+.conclusion { display: grid; gap: 12px; width: min(620px, 100%); max-height: 100%; overflow-y: auto; padding: 24px; border: 1px solid var(--linea); border-radius: 18px; background: var(--panel); box-shadow: var(--sombra); }
+.conclusion h2 { font-size: 1.9rem; }
+.conclusion p { margin: 0; color: var(--texto-2); }
+.conclusion__lista { display: grid; gap: 6px; margin: 4px 0; padding: 0; list-style: none; }
+.afirmacion { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--panel-2); text-align: left; transition: border-color 0.2s, background 0.2s; }
+.afirmacion__casilla { width: 20px; height: 20px; margin-top: 2px; border: 1.5px solid var(--texto-2); border-radius: 5px; }
+.afirmacion--marcada { border-color: var(--ambar); }
+.afirmacion--marcada .afirmacion__casilla { background: var(--ambar); border-color: var(--ambar); box-shadow: inset 0 0 0 3px var(--panel-2); }
+.afirmacion--mal { border-color: var(--rojo); }
+.afirmacion__apoyo { display: block; margin-top: 2px; font-size: 0.82rem; color: var(--ambar); }
+.conclusion__aviso { color: var(--rojo) !important; }
+.conclusion__acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@keyframes subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes deslizar { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(232, 176, 75, 0.7); } 100% { box-shadow: 0 0 0 18px rgba(232, 176, 75, 0); } }
+@keyframes pulso-borde { 0%, 100% { box-shadow: inset 0 0 0 1px var(--ambar); } 50% { box-shadow: inset 0 0 0 2px var(--ambar), 0 0 16px rgba(232, 176, 75, 0.4); } }
+
+/* Phones: case on top (compact), dossier as a bottom sheet, timeline scrolls */
+@media (max-width: 760px) {
+  .caso { padding: 12px 14px; gap: 8px; width: calc(100% - 28px); }
+  .caso__pregunta { font-size: 1.08rem; }
+  .caso__evidencias { display: none; }
+  .lentes { top: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 74px); right: 14px; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+  .maplibregl-ctrl-top-right { top: 150px !important; }
+  .expediente { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 78%; animation-name: subir; }
+  .tiempo { display: flex; overflow-x: auto; }
+  .tiempo__t { flex: 0 0 120px; }
+  .indicio { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 124px); font-size: 0.88rem; }
+  .credito { display: none; }
+  .atlas:has(.expediente) .caso, .atlas:has(.expediente) .lentes, .atlas:has(.expediente) .indicio { display: none; } /* the dossier gets the screen */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

@@ -17,3 +17,6 @@ research/private/
 # OS
 .DS_Store
 Thumbs.db
+
+# Fetched source text (may be copyrighted; never commit)
+.cache/

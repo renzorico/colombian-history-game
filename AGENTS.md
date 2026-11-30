@@ -8,7 +8,7 @@ Expedición: browser game on Colombian history, pre-Columbian to today. Content 
 
 Planned stack: Astro + TypeScript strict, React islands, MapLibre, Cloudflare Pages, Supabase (later). Scripts: Python 3 stdlib in `ops/bin/`.
 
-Run a local review: `python3 ops/bin/local-review.py --prompt <prompt.md> --files <files> --out ops/reports/<name>.md --backend llama-server`
+Run a local review: `python3 ops/bin/local-review.py --prompt <prompt.md> --files <files> --out ops/reports/<name>.md --reviewer gpt-oss`
 
 ## Always
 
@@ -16,6 +16,7 @@ Run a local review: `python3 ops/bin/local-review.py --prompt <prompt.md> --file
 2. Write one bitácora entry in `BITACORA.md` per session or run, using its format.
 3. Work on a branch; open a PR. Never push to `main`.
 4. Record every significant decision as an ADR in `docs/adr/`.
+5. Run `uv run ops/bin/validate.py` and `uv run pytest -q tests` before opening a PR.
 
 ## Content rules
 

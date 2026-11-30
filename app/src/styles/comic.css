@@ -1,0 +1,233 @@
+/*
+ * Comic ink: bold outlines, flat colour, speech bubbles, cinematic panels.
+ * Season palettes swap the --s-* tokens (GAME_DESIGN §0.2). Ink and paper never change.
+ */
+@import "@fontsource/bangers/400.css";
+@import "@fontsource/comic-neue/400.css";
+@import "@fontsource/comic-neue/400-italic.css";
+@import "@fontsource/comic-neue/700.css";
+
+:root {
+  --tinta: #1b1418;
+  --papel: #fff6e5;
+  --blanco: #ffffff;
+  --rotulo: "Bangers", "Impact", sans-serif;
+  --texto: "Comic Neue", "Trebuchet MS", sans-serif;
+  --borde: 3px solid var(--tinta);
+  --golpe: 4px 4px 0 var(--tinta);
+  --salida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Season 0: today. */
+  --s-fondo: #ffb547;
+  --s-acento: #e0442e;
+  --s-frio: #18a3b5;
+  color-scheme: light;
+}
+.temporada-1 { --s-fondo: #f4c26b; --s-acento: #d9622b; --s-frio: #5c8a8f; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--tinta); color: var(--tinta); font-family: var(--texto); font-size: 18px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--s-acento); color: var(--blanco); }
+:focus-visible { outline: 3px solid var(--s-frio); outline-offset: 3px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* Comic button: an ink-outlined block that slams down when pressed */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 22px;
+  border: var(--borde);
+  border-radius: 12px 14px 10px 16px;
+  background: var(--s-fondo);
+  box-shadow: var(--golpe);
+  font-family: var(--rotulo);
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--tinta);
+  transition: transform 0.12s var(--salida), box-shadow 0.12s var(--salida);
+}
+.boton:hover { transform: translate(-1px, -2px) rotate(-0.6deg); box-shadow: 6px 6px 0 var(--tinta); }
+.boton:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--tinta); }
+.boton--blanco { background: var(--blanco); }
+
+/* ───── Stage: one full-screen scene with a camera ───── */
+.juego { position: fixed; inset: 0; overflow: hidden; background: var(--tinta); user-select: none; -webkit-user-select: none; }
+.escena { position: absolute; inset: 0; }
+.escena svg { width: 100%; height: 100%; display: block; }
+/* Each layer moves with the camera times its depth: parallax on every camera beat. */
+.capa {
+  transform-box: view-box;
+  transform-origin: center;
+  transform: translate(calc(var(--cx, 0) * var(--d, 1) * -1px), calc(var(--cy, 0) * var(--d, 1) * -1px)) scale(calc(1 + (var(--zoom, 1) - 1) * var(--d, 1)));
+  transition: transform 1.6s var(--salida);
+}
+.escena--entra { animation: abrir-iris 1.1s var(--salida) both; }
+.flash { position: absolute; inset: 0; background: var(--blanco); pointer-events: none; animation: flash 1.4s ease-out both; z-index: 9; }
+
+/* Captions and bubbles live above the art */
+.globos { position: absolute; inset: 0; z-index: 5; pointer-events: none; display: grid; grid-template-rows: auto 1fr auto; padding: calc(max(14px, env(safe-area-inset-top)) + 52px) 14px calc(max(14px, env(safe-area-inset-bottom)) + 30px); } /* clear the HUD chips and the tap hint */
+.cartela {
+  justify-self: start;
+  max-width: min(520px, 92%);
+  padding: 8px 14px;
+  border: var(--borde);
+  background: var(--s-fondo);
+  box-shadow: var(--golpe);
+  font-weight: 700;
+  font-size: 1.05rem;
+  transform: rotate(-1deg);
+  animation: golpe 0.45s var(--rebote) both;
+}
+.globo-zona { align-self: end; display: grid; justify-items: center; gap: 10px; }
+.globo {
+  position: relative;
+  max-width: min(560px, 94%);
+  padding: 14px 20px;
+  border: var(--borde);
+  border-radius: 28px 30px 26px 32px;
+  background: var(--blanco);
+  font-size: 1.15rem;
+  animation: globo 0.4s var(--rebote) both;
+}
+.globo::after { content: ""; position: absolute; left: 44px; bottom: -18px; width: 26px; height: 22px; background: var(--blanco); border-right: var(--borde); border-bottom: var(--borde); transform: skewX(35deg) rotate(10deg); }
+.globo--pensamiento { border-radius: 40px; font-style: italic; }
+.globo--pensamiento::after { width: 16px; height: 16px; border: var(--borde); border-radius: 50%; transform: none; left: 30px; bottom: -26px; }
+.globo__quien { display: block; font-family: var(--rotulo); font-size: 1.05rem; letter-spacing: 0.05em; color: var(--s-acento); }
+.globo--simbolos { font-size: 2rem; letter-spacing: 0.3em; }
+.sfx { position: absolute; z-index: 6; font-family: var(--rotulo); font-size: clamp(3rem, 12vw, 7rem); color: var(--s-fondo); -webkit-text-stroke: 3px var(--tinta); paint-order: stroke fill; transform: rotate(-8deg); animation: sfx 0.9s var(--rebote) both; pointer-events: none; }
+
+/* Tap anywhere to continue */
+.avanzar { position: absolute; inset: 0; z-index: 4; border: 0; background: transparent; }
+.pista-tocar { position: absolute; right: 18px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 6; font-family: var(--rotulo); font-size: 1.1rem; color: var(--blanco); -webkit-text-stroke: 1px var(--tinta); animation: latir 1.6s ease-in-out infinite; pointer-events: none; }
+
+/* Choices: cards that slam in, one after another */
+.elecciones { display: grid; gap: 10px; width: min(560px, 94%); pointer-events: auto; }
+.elecciones__pregunta { margin: 0 0 2px; padding: 6px 12px; justify-self: center; background: var(--tinta); color: var(--blanco); font-family: var(--rotulo); font-size: 1.3rem; letter-spacing: 0.04em; transform: rotate(-1deg); }
+.eleccion { text-align: left; justify-content: flex-start; font-family: var(--texto); font-weight: 700; font-size: 1.08rem; letter-spacing: 0; background: var(--blanco); animation: golpe 0.4s var(--rebote) both; }
+.eleccion:nth-child(3) { animation-delay: 0.08s; }
+.eleccion:nth-child(4) { animation-delay: 0.16s; }
+.eleccion__letra { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: var(--borde); border-radius: 50%; background: var(--s-fondo); font-family: var(--rotulo); font-size: 1.2rem; }
+
+/* HUD: small, out of the way */
+.hud { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 7; display: flex; gap: 8px; }
+.hud__chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border: var(--borde); border-radius: 999px; background: var(--blanco); font-weight: 700; font-size: 0.95rem; box-shadow: 2px 2px 0 var(--tinta); }
+.hud__chip svg { width: 20px; height: 20px; }
+
+/* Reward toast: new clothes, láminas, clues */
+.premio {
+  position: absolute; left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 56px); z-index: 8; translate: -50% 0; /* above faces, below the HUD */
+  display: grid; justify-items: center; gap: 6px;
+  padding: 10px 18px; border: var(--borde); border-radius: 18px; background: var(--s-fondo); box-shadow: 6px 6px 0 var(--tinta);
+  text-align: center; animation: premio 2.8s var(--rebote) both; pointer-events: none;
+}
+.premio__tipo { font-family: var(--rotulo); font-size: 1.1rem; letter-spacing: 0.06em; color: var(--s-acento); }
+.premio strong { font-family: var(--rotulo); font-size: 1.6rem; font-weight: 400; letter-spacing: 0.03em; }
+
+/* Title screen */
+.portada { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; background: var(--s-fondo); }
+.portada__rayos { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.28) 0deg 10deg, transparent 10deg 20deg); animation: girar 60s linear infinite; }
+.portada__caja { position: relative; display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
+.portada__logo { margin: 0; font-family: var(--rotulo); font-weight: 400; font-size: clamp(4rem, 17vw, 10rem); line-height: 0.85; letter-spacing: 0.02em; color: var(--blanco); -webkit-text-stroke: 4px var(--tinta); paint-order: stroke fill; text-shadow: 7px 7px 0 var(--tinta); transform: rotate(-4deg); animation: golpe 0.7s var(--rebote) both; }
+.portada__lema { margin: 0; max-width: 30ch; padding: 10px 16px; border: var(--borde); background: var(--blanco); box-shadow: var(--golpe); font-weight: 700; font-size: 1.1rem; transform: rotate(1deg); }
+.portada__acciones { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.portada__aviso { margin: 0; font-size: 0.85rem; font-weight: 700; }
+.portada__aviso a { color: inherit; }
+
+/* Character creator */
+.creador { position: absolute; inset: 0; z-index: 8; display: grid; grid-template-rows: auto 1fr auto; background: var(--s-fondo); animation: abrir-iris 0.9s var(--salida) both; }
+.creador__titulo { margin: 0; padding: max(16px, env(safe-area-inset-top)) 16px 4px; font-family: var(--rotulo); font-weight: 400; font-size: clamp(2rem, 8vw, 3rem); text-align: center; color: var(--blanco); -webkit-text-stroke: 2px var(--tinta); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--tinta); }
+.creador__cuerpo { display: flex; flex-direction: column; gap: 14px; padding: 8px 16px; overflow-y: auto; min-height: 0; }
+.creador__retrato { flex: none; align-self: center; width: min(180px, 42vw); height: calc(min(180px, 42vw) * 4 / 3); border: var(--borde); border-radius: 18px; background: var(--blanco); box-shadow: var(--golpe); overflow: hidden; }
+.creador__retrato svg { width: 100%; height: 100%; }
+.opcion-grupo { display: grid; gap: 6px; }
+.opcion-grupo > span { font-family: var(--rotulo); font-size: 1.15rem; letter-spacing: 0.04em; }
+.opcion-fila { display: flex; flex-wrap: wrap; gap: 8px; }
+.muestra { width: 44px; height: 44px; border: var(--borde); border-radius: 50%; padding: 0; }
+.muestra[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--blanco), 0 0 0 6px var(--tinta); }
+.ficha-texto { min-height: 44px; padding: 6px 14px; border: var(--borde); border-radius: 12px; background: var(--blanco); font-weight: 700; }
+.ficha-texto[aria-pressed="true"] { background: var(--tinta); color: var(--blanco); }
+.creador__nombre { min-height: 48px; padding: 8px 14px; border: var(--borde); border-radius: 12px; font: inherit; font-weight: 700; background: var(--blanco); }
+.creador__pie { display: flex; justify-content: center; padding: 12px 16px max(16px, env(safe-area-inset-bottom)); }
+.creador__error { margin: 0; font-weight: 700; color: #8f1d12; }
+
+/* Map moment */
+.mapa-momento { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: #f1dfb8; }
+.mapa-momento svg { width: min(92vw, 70vh); height: auto; overflow: hidden; border: 4px solid var(--tinta); box-shadow: 6px 6px 0 var(--tinta); }
+.mapa-momento__fantasma { stroke-dasharray: 6 6; animation: fantasma 5s ease-in-out both; }
+.mapa-momento__tu { animation: latir 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+/* End card */
+.continuara { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: var(--s-fondo); animation: abrir-iris 0.9s var(--salida) both; padding: 20px; }
+.continuara__caja { display: grid; justify-items: center; gap: 14px; text-align: center; max-width: 520px; }
+.continuara h2 { margin: 0; font-family: var(--rotulo); font-weight: 400; font-size: clamp(2.6rem, 11vw, 4.5rem); color: var(--blanco); -webkit-text-stroke: 3px var(--tinta); paint-order: stroke fill; text-shadow: 5px 5px 0 var(--tinta); transform: rotate(-3deg); }
+.continuara__lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.continuara__misterio { margin: 0; padding: 12px 16px; border: var(--borde); background: var(--blanco); box-shadow: var(--golpe); font-weight: 700; font-size: 1.15rem; }
+
+/* Motion grammar: iris, slam, pop */
+@keyframes abrir-iris { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(150% at 50% 50%); } }
+@keyframes golpe { from { opacity: 0; transform: scale(1.35) rotate(-4deg); } to { opacity: 1; } }
+@keyframes globo { from { opacity: 0; transform: scale(0.6) translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes sfx { 0% { opacity: 0; transform: scale(0.3) rotate(-20deg); } 60% { opacity: 1; transform: scale(1.1) rotate(-6deg); } 100% { opacity: 0; transform: scale(1.3) rotate(-8deg); } }
+@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+@keyframes latir { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes premio { 0% { opacity: 0; transform: scale(0.4) rotate(-8deg); } 15% { opacity: 1; transform: scale(1.05) rotate(2deg); } 22% { transform: none; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes fantasma { 0% { opacity: 0; } 25%, 60% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (min-width: 820px) {
+  .creador__cuerpo { display: grid; grid-template-columns: 260px minmax(0, 520px); justify-content: center; align-items: start; gap: 18px 28px; }
+  .creador__retrato { grid-row: 1 / span 6; width: 260px; height: 347px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ───── Exploration (point and walk) ───── */
+.explorar { position: absolute; inset: 0; cursor: pointer; touch-action: manipulation; }
+.explorar .capa { transition-duration: 0.9s; } /* the camera eases after the walker */
+.andando { animation: andar 0.32s ease-in-out infinite alternate; }
+.cartela__cuenta { display: inline-block; margin-left: 6px; padding: 0 8px; border: 2px solid var(--tinta); border-radius: 999px; background: var(--blanco); font-family: var(--rotulo); }
+.punto { cursor: pointer; outline: none; }
+.punto__aro { fill: #ffe066; stroke: var(--tinta); stroke-width: 5; transform-box: fill-box; transform-origin: center; animation: latir 1.4s ease-in-out infinite; }
+.punto__signo { font-family: var(--rotulo); font-size: 44px; fill: var(--tinta); pointer-events: none; }
+.punto--visto .punto__aro { fill: var(--blanco); animation: none; }
+.punto:focus-visible .punto__aro { stroke: var(--s-frio); stroke-width: 8; }
+.punto__flecha { fill: var(--s-acento); stroke: var(--tinta); stroke-width: 5; stroke-linejoin: round; animation: latir 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+/* Examine an object */
+.objeto { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 14px; background: rgba(27, 20, 24, 0.55); animation: abrir-iris 0.7s var(--salida) both; cursor: default; }
+.objeto__hoja { display: grid; gap: 10px; width: min(560px, 100%); max-height: 100%; overflow-y: auto; padding: 18px; border: var(--borde); border-radius: 18px; background: var(--papel); box-shadow: 6px 6px 0 var(--tinta); }
+.objeto__titulo { margin: 0; font-family: var(--rotulo); font-weight: 400; font-size: 2rem; letter-spacing: 0.03em; }
+.objeto__texto { margin: 0; }
+.objeto__dibujo { width: 100%; height: auto; border: var(--borde); border-radius: 12px; background: #f1dfb8; }
+.detalle { cursor: pointer; outline: none; }
+.detalle circle { fill: #ffe066; stroke: var(--tinta); stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: latir 1.4s ease-in-out infinite; }
+.detalle text { font-family: var(--rotulo); font-size: 24px; fill: var(--tinta); pointer-events: none; }
+.detalle--visto circle { fill: var(--blanco); animation: none; }
+.detalle--activo circle, .detalle:focus-visible circle { fill: var(--s-acento); }
+.objeto__detalle { margin: 0; min-height: 3.2em; font-size: 1.05rem; }
+.objeto__fuente summary { cursor: pointer; font-weight: 700; }
+.objeto__fuente p { margin: 6px 0 0; font-size: 0.95rem; }
+@keyframes andar { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+.flecha-borde { position: absolute; top: 46%; z-index: 6; max-width: 40vw; padding: 6px 10px; border: var(--borde); border-radius: 999px; background: #ffe066; font-weight: 700; font-size: 0.85rem; box-shadow: 2px 2px 0 var(--tinta); min-height: 40px; cursor: pointer; animation: latir 1.4s ease-in-out infinite; }
+.flecha-borde--izq { left: 8px; }
+.flecha-borde--der { right: 8px; }
+
+/* Puzzle: knapping */
+.tallado { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 14px; background: rgba(27, 20, 24, 0.55); animation: abrir-iris 0.8s var(--salida) both; }
+.tallado__hoja { display: grid; gap: 10px; width: min(560px, 100%); max-height: 100%; overflow-y: auto; padding: 18px; border: var(--borde); border-radius: 18px; background: var(--papel); box-shadow: 6px 6px 0 var(--tinta); }
+.tallado__nucleo { width: 100%; height: auto; border: var(--borde); border-radius: 12px; }
+.tallado__nucleo--activo { cursor: crosshair; }
+.tallado__herramientas { display: grid; gap: 8px; }
+.tallado__herramienta { justify-content: flex-start; font-family: var(--texto); font-weight: 700; font-size: 1.05rem; letter-spacing: 0; }
+.tallado__herramienta svg { width: 44px; height: 44px; flex: none; }
+.lasca { opacity: 0; }
+.lasca--vuela { transform-box: fill-box; transform-origin: center; animation: lasca 0.7s var(--salida) both; }
+@keyframes lasca { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: rotate(calc(var(--dir) * 0.3)) translate(calc(cos(var(--dir)) * 90px), calc(sin(var(--dir)) * 90px)) rotate(120deg); } }
+.hud__chip--boton { cursor: pointer; }

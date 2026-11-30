@@ -1,0 +1,43 @@
+# Pipeline test claim for Phase 0 (MASTERPLAN §9: "a dummy claim passes the full pipeline").
+# It is real and sourced, so it doubles as the check of the plan's own curriculum claim (§5).
+id: c-10-ley-1874-historia-obligatoria
+era: 10
+text_es: >-
+  En diciembre de 2017, la Ley 1874 restableció la enseñanza obligatoria de la
+  Historia de Colombia en la educación básica y media, integrada en los
+  lineamientos curriculares de ciencias sociales.
+type: fact
+date:
+  precision: day
+  start_year: 2017
+  iso: "2017-12-27"
+  display_es: 27 de diciembre de 2017
+place:
+  name_es: Colombia
+  region: nacional
+threads:
+  - cultura
+  - poder
+sources:
+  - source_id: s-ley-1874-2017
+    locator: Artículo 1
+    quote: >-
+      La presente ley tiene por objeto restablecer la enseñanza obligatoria de la
+      Historia de Colombia como una disciplina integrada en los lineamientos
+      curriculares de las ciencias sociales en la educación básica y media
+    supports: direct
+contested: false
+status: sourced
+author:
+  tool: claude-code
+  model: claude-opus-5-5
+  date: 2026-11-29
+review_log:
+  - date: '2026-11-29'
+    role: verificador
+    tool: gpt-oss-20b
+    model: gpt-oss-20b
+    outcome: pass
+    provisional: true
+    report: ops/reports/verify/2026-11-29-c-10-ley-1874-historia-obligatoria-gpt-oss-20b.md
+    notes: The cited article 1 of Ley 1874 (27 Dec 2017) explicitly states the law’s purpose to restore compulsory teaching of Colombian history in basic and secondary education, integrated into the social sciences curriculum. No additional claims or misrepresentations are present.

@@ -1,0 +1,87 @@
+---
+import { readFileSync } from "node:fs";
+import Base from "../layouts/Base.astro";
+
+// Colombia in pencil for the title plate, projected at build time from our Natural Earth layer.
+type Ring = number[][];
+interface LandFeature {
+  properties: { colombia: boolean };
+  geometry: { type: "Polygon" | "MultiPolygon"; coordinates: Ring[] | Ring[][] };
+}
+const WIDTH = 400;
+const BOUNDS = { west: -79.2, east: -66.8, south: -4.3, north: 12.6 };
+const LAT_SCALE = 1 / Math.cos((4 * Math.PI) / 180);
+const scale = WIDTH / (BOUNDS.east - BOUNDS.west);
+const HEIGHT = Math.round((BOUNDS.north - BOUNDS.south) * scale * LAT_SCALE);
+const project = ([lon = 0, lat = 0]: number[]) =>
+  `${((lon - BOUNDS.west) * scale).toFixed(1)},${((BOUNDS.north - lat) * scale * LAT_SCALE).toFixed(1)}`;
+const ringPath = (ring: Ring) => `M${ring.filter((_, i) => i % 2 === 0).map(project).join("L")}Z`;
+
+const land = JSON.parse(readFileSync("public/geo/land.geojson", "utf-8")) as { features: LandFeature[] };
+const colombia = land.features.find((f) => f.properties.colombia);
+const rings: Ring[] = !colombia
+  ? []
+  : colombia.geometry.type === "Polygon"
+    ? (colombia.geometry.coordinates as Ring[])
+    : (colombia.geometry.coordinates as Ring[][]).flat();
+const colombiaPath = rings.filter((r) => r.length > 20).map(ringPath).join(" ");
+// The chapter II route: Santa Marta, down the Magdalena, up to the altiplano.
+const route = [[-74.2, 11.24], [-74.75, 10.2], [-73.81, 8.86], [-73.85, 7.07], [-73.67, 6.01], [-74.0, 5.02], [-74.21, 4.72]];
+const routePath = `M${route.map(project).join("L")}`;
+const [washX, washY] = project([-74.0, 7.6]).split(",").map(Number);
+---
+
+<Base title="Expedición · historia de Colombia">
+  <main class="portada">
+    <div class="portada__lamina">
+      <h1 class="portada__titulo">Expedición</h1>
+      <svg class="portada__mapa" viewBox={`-10 -10 ${WIDTH + 20} ${HEIGHT + 20}`} role="img" aria-label="Mapa de Colombia a lápiz, con la ruta del capítulo II pintada en acuarela">
+        <defs>
+          <pattern id="trama" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-42)">
+            <line x1="0" y1="0" x2="0" y2="9" stroke="#46484a" stroke-opacity="0.18" stroke-width="1" />
+          </pattern>
+          <!-- Watercolour edge: turbulence displaces the wash outline, like pigment in wet paper. -->
+          <filter id="acuarela" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" />
+            <feDisplacementMap in="SourceGraphic" scale="22" />
+            <feGaussianBlur stdDeviation="1.4" />
+          </filter>
+          <clipPath id="pais"><path d={colombiaPath} /></clipPath>
+        </defs>
+        <path d={colombiaPath} fill="url(#trama)" stroke="#46484a" stroke-width="1.2" stroke-linejoin="round" />
+        <g class="portada__lavado" clip-path="url(#pais)">
+          <g filter="url(#acuarela)">
+            <ellipse cx={washX} cy={washY} rx="70" ry="150" fill="#4e7044" fill-opacity="0.55" />
+            <ellipse cx={washX - 30} cy={washY - 140} rx="55" ry="38" fill="#1f3b5c" fill-opacity="0.45" />
+            <ellipse cx={washX + 4} cy={washY + 110} rx="40" ry="34" fill="#a87b33" fill-opacity="0.5" />
+          </g>
+        </g>
+        <path d={routePath} fill="none" stroke="#a93d29" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 5" />
+      </svg>
+      <p class="portada__lema">
+        Colombia está por descubrir. Cada época esconde un misterio: resuélvelo y pinta el mapa de su historia.
+      </p>
+      <ol class="indice">
+        <li>
+          <a class="indice__entrada" href="/capitulo/el-dorado">
+            <span class="indice__numero">Lám. ii</span>
+            <span class="indice__titulo">¿Existió El Dorado?</span>
+            <span class="indice__estado">empezar</span>
+          </a>
+        </li>
+        <li>
+          <span class="indice__entrada indice__entrada--cerrada" aria-disabled="true">
+            <span class="indice__numero">Lám. iii</span>
+            <span class="indice__titulo">¿Cómo llegaron unos pocos cientos al corazón muisca?</span>
+            <span class="indice__estado">en preparación</span>
+          </span>
+        </li>
+      </ol>
+      <footer class="portada__pie">
+        <span class="portada__imprenta">Comisión del Tiempo</span>
+        <p>Prototipo: los textos aún no están verificados.</p>
+        <a href="/explorar">Mapa libre (versión anterior)</a>
+      </footer>
+    </div>
+  </main>
+</Base>
