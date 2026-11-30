@@ -34,6 +34,18 @@ The second pull only downloads the gpt-oss file; it is served by llama.cpp, not 
 ops/bin/start-gpt-oss.sh
 ```
 
+## Play the prototype
+
+```bash
+npm --prefix app install
+```
+
+```bash
+npm --prefix app run dev
+```
+
+Open http://localhost:4321. Prototype content is unverified.
+
 ## Validate content
 
 ```bash

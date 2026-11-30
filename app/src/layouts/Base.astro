@@ -1,0 +1,23 @@
+---
+import "../styles/lamina.css";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#e7e9e8" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+    <noscript>Este juego necesita JavaScript.</noscript>
+  </body>
+</html>
